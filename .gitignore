@@ -1,7 +1,0 @@
-data/
-.qa/
-node_modules/
-.env
-*.sqlite
-*.sqlite-wal
-*.sqlite-shm

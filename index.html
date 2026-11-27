@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estação Auriga</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui,sans-serif;color:#e6f2f7;background:#070f18;--muted:#a3b7c7;--line:#243748;--mint:#66e5bf}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -5%,#1b374a 0,transparent 65%)}
+button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);padding:11px 15px;border-radius:8px;background:#162635;color:inherit;font-weight:650}button:hover{background:#233c4c}button:disabled{opacity:.55;cursor:wait}button.primary{background:var(--mint);color:#07261f;border-color:transparent}button.primary:hover{background:#9cf5da}button:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+header,main{width:min(1240px,94vw);margin:auto}header{display:flex;gap:12px;align-items:center;padding:22px 0}header strong{letter-spacing:.06em}header .mark{display:grid;place-items:center;width:36px;height:36px;border:1px solid #448176;background:#184441;color:var(--mint);border-radius:9px;font-weight:800}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;padding-bottom:24px}section,aside{background:#0c1824;border:1px solid var(--line);border-radius:13px;overflow:hidden}.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line)}.top span,#roomCount{color:var(--muted);font-size:13px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;background:#08111a}.controls{border-top:1px solid var(--line);padding:12px 16px;color:var(--muted);font-size:13px}
+aside{padding:20px}h1,h2,p{margin:0}h1{font-size:26px;line-height:1.15;margin-bottom:8px}h2{font-size:19px}p{color:var(--muted);line-height:1.45}label{display:block;margin-top:16px;margin-bottom:6px;font-size:13px;font-weight:650}input{width:100%;min-width:0;padding:10px;background:#09131d;border:1px solid #345064;border-radius:8px;color:inherit}#code{letter-spacing:.15em;text-transform:uppercase}.stack{display:grid;gap:8px;margin-top:12px}.separator{border:0;border-top:1px solid var(--line);margin:18px 0 0}.roomCode{font:700 31px ui-monospace,monospace;letter-spacing:.14em;color:var(--mint);margin:10px 0}.roomHeading{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px}ul{list-style:none;padding:0;margin:0;max-height:290px;overflow:auto}li{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #1b2b37;overflow-wrap:anywhere}.dot{flex:none;height:10px;width:10px;border-radius:50%}li.offline{opacity:.55}small{color:var(--muted)}#message{min-height:1.5em;margin-top:12px;font-size:13px;color:#ffd198}
+[hidden]{display:none!important}@media(max-width:760px){main{grid-template-columns:1fr}aside{grid-row:1}.controls{font-size:12px}header{padding:12px 0}}
+.deck{position:relative}.wide{grid-column:1/-1}.brief{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0a1420;margin:12px 0}.role{font-weight:750;color:var(--mint)}.role.enemy{color:#ffa48f}.role.ghost{color:#bca9f9}.hazard{color:#ffc092;font-weight:700}.checklist{max-height:none}.checklist li{font-size:13px}.checklist li.done{color:#8fc3b0;text-decoration:line-through}.small-button{padding:8px 10px;font-size:13px}.action-danger{border-color:#894e4c;background:#4a2930;color:#ffcbd0}.action-danger:hover{background:#66343a}.overlay{position:absolute;inset:0;background:#050c15e8;z-index:1;display:grid;place-items:center;padding:14px;overflow:auto}.card{width:min(530px,100%);max-height:100%;overflow:auto;border:1px solid #466073;border-radius:12px;background:#10202e;padding:20px;box-shadow:0 16px 45px #0008}.card h2{margin:0 0 8px}.card p{margin:7px 0}.votes,.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}.votes button{text-align:left}.tag{padding:4px 8px;border:1px solid var(--line);border-radius:5px;color:var(--muted);font:600 12px ui-monospace,monospace}.progress{width:100%;accent-color:var(--mint)}.status-message{min-height:1.5em;color:#ffc092}.deck canvas{touch-action:none}.accent{color:var(--mint)}
+</style>
+<header><span class="mark" aria-hidden="true">A</span><strong>Estação Auriga</strong></header>
+<main>
+  <section aria-label="Mapa da estação">
+    <div class="top"><strong>Planta da estação</strong><span id="phase">Prévia do mapa</span></div>
+    <div class="deck">
+      <canvas id="map" width="1000" height="600" aria-label="Mapa da estação com seis salas interligadas"></canvas>
+      <div id="panel" class="overlay" hidden><section class="card" aria-labelledby="panelTitle">
+        <h2 id="panelTitle"></h2>
+        <p id="panelLead"></p>
+        <p id="panelClock" class="accent"></p>
+        <p id="panelFeedback" class="status-message" role="status"></p>
+        <div id="panelActions" class="votes"></div>
+      </section></div>
+    </div>
+    <div class="controls">WASD ou setas para andar. Ao se aproximar de um terminal, o comando aparece no painel da direita.</div>
+  </section>
+  <aside>
+    <div id="entry">
+      <h1>Entre na estação</h1>
+      <p>Crie uma sala ou use o código do professor. De 4 a 24 jogadores.</p>
+      <label for="name">Apelido</label>
+      <input id="name" maxlength="22" autocomplete="off" placeholder="Seu apelido">
+      <div class="stack"><button class="primary" id="create">Criar sala</button></div>
+      <hr class="separator">
+      <form id="joinForm">
+        <label for="code">Código da sala</label>
+        <input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC234">
+        <div class="stack"><button id="join">Entrar na sala</button></div>
+      </form>
+    </div>
+    <div id="session" hidden>
+      <h2>Sala</h2><div class="roomCode" id="roomCode"></div>
+      <div class="roomHeading"><strong>Jogadores</strong><span id="roomCount"></span></div>
+      <ul id="players" aria-label="Jogadores na sala"></ul>
+      <div id="brief" class="brief" hidden>
+        <div id="role" class="role"></div>
+        <p id="objective"></p>
+        <div><small id="taskCount"></small><progress id="progress" class="progress" value="0" max="1" aria-label="Progresso da equipe"></progress></div>
+        <ul id="tasks" class="checklist" aria-label="Suas tarefas"></ul>
+        <p id="hazard" class="hazard"></p>
+        <p id="event"></p>
+        <div id="operations" class="stack"></div>
+      </div>
+      <div class="stack"><button id="start" class="primary" hidden>Iniciar partida</button><button id="leave">Sair desta tela</button></div>
+    </div>
+    <p id="message" role="status"></p>
+  </aside>
+</main>
+<script type="module" src="/client.js"></script>
+</html>
